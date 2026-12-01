@@ -1,0 +1,26 @@
+{
+  "name": "stinking",
+  "version": "0.1.0",
+  "description": "Issuing OpenBadges for fun, and well...",
+  "license": "AGPL-3.0-or-later",
+  "author": "Mike Coats <i.am@mikecoats.com>",
+  "type": "module",
+  "dependencies": {
+    "commander": "^15.1.0",
+    "jose": "^6.2.19"
+  },
+  "bin": {
+    "stinking": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "key-pair.js"
+  ],
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "publint": "^0.3.25"
+  }
+}
