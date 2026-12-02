@@ -2,52 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { generateKeyPair, exportJWK, calculateJwkThumbprint } from "jose";
-import { mkdir, writeFile, access } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { exists, writeJson } from "./utils.js";
 
-/**
- * Check if a file exists.
- * @param {*} p
- * @returns
- */
-const exists = async (p) => {
-  try {
-    await access(p);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Write JSON, formatted, to a file.
- * @param {*} file
- * @param {*} data
- * @param {*} opts
- */
-const writeJson = async (file, data, opts) => {
-  await writeFile(file, JSON.stringify(data, null, 2) + "\n", opts);
-};
-
-/**
- * Build our private key file path in a consistent manner.
- * @param {*} keysDir Where we store our keys.
- * @param {*} name Which particular key is this?
- * @returns A file path to the private key.
- */
-const privateKeyFile = (keysDir, name) => {
-  return join(keysDir, `${name}.private.jwk.json`);
-};
-
-/**
- * Build our public key file path in a consistent manner.
- * @param {*} keysDir Where we store our keys.
- * @param {*} name Which particular key is this?
- * @returns A file path to the public key.
- */
-const publicKeyFile = (keysDir, name) => {
-  return join(keysDir, `${name}.public.jwk.json`);
-};
+const keysDir = resolve('private');
+const privateKeyFile = join(keysDir, `private.jwk.json`);
+const publicKeyFile = join(keysDir, `public.jwk.json`);
 
 /**
  * Grab just the public parameters of our keypair.
@@ -64,27 +25,27 @@ const toPublicJwk = (jwk) => {
  * @param {*} param0
  * @returns
  */
-const generateKeypair = async ({ keys, force }) => {
-  // Create our 'keys' dir. When I said "keep it secret, keep it safe" I meant it!
-  const keysDir = resolve(keys);
+const generateKeypair = async ({ force }) => {
+  // Create our private key directory if it doesn't already exist.
   await mkdir(keysDir, { recursive: true, mode: 0o700 });
-  await writeFile(join(keysDir, ".gitignore"), "*.private.jwk.json\n");
 
+  // We're building Data Integrity creds, so ed25519 is the better choice.
   const key_options = {
     name: "ed25519",
     purpose: "Data Integrity (eddsa-rdfc-2022)",
     alg: "EdDSA",
     options: { crv: "Ed25519" },
   };
-  const file = privateKeyFile(keysDir, key_options.name);
-  if (!force && (await exists(file))) {
+
+  // If we're re-running without a force, bail!
+  if (!force && (await exists(privateKeyFile))) {
     console.log(
-      `${key_options.name}: kept existing key ${file} (for ${key_options.purpose}). Pass --force to replace it.`,
+      `${key_options.name}: kept existing key ${privateKeyFile} (for ${key_options.purpose}). Pass --force to replace it.`,
     );
     return;
   }
 
-  // Create our private key
+  // Generate our private key
   const { privateKey } = await generateKeyPair(key_options.alg, {
     ...key_options.options,
     extractable: true,
@@ -95,11 +56,11 @@ const generateKeypair = async ({ keys, force }) => {
   jwk.kid = await calculateJwkThumbprint(jwk);
 
   // Save the keypair to disk.
-  await writeJson(file, jwk, { mode: 0o600 });
-  await writeJson(publicKeyFile(keysDir, key_options.name), toPublicJwk(jwk));
+  await writeJson(privateKeyFile, jwk, { mode: 0o600 });
+  await writeJson(publicKeyFile, toPublicJwk(jwk), {});
   console.log(
     `${key_options.name}: wrote new key pair to ${keysDir} (for ${key_options.purpose}, kid ${jwk.kid}).`,
   );
 };
 
-export { generateKeypair };
+export { generateKeypair, publicKeyFile };

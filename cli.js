@@ -15,12 +15,6 @@ program
   .description(
     "create an Ed25519 key (Data Integrity) as a JWK pair; keeps existing key files unless --force",
   )
-  .addOption(
-    new Option(
-      "--keys <dir>",
-      "private key directory; keep it secret, keep it safe",
-    ).default("keys"),
-  )
   .option("--force", "replace existing keys with new ones")
   .action(generateKeypair);
 
