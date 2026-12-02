@@ -6,9 +6,9 @@ import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { exists, writeJson } from "./utils.js";
 
-const keysDir = resolve('private');
-const privateKeyFile = join(keysDir, `private.jwk.json`);
-const publicKeyFile = join(keysDir, `public.jwk.json`);
+const keysDir = resolve("private");
+const privateKeyFile = join(keysDir, "private.jwk.json");
+const publicKeyFile = join(keysDir, "public.jwk.json");
 
 /**
  * Grab just the public parameters of our keypair.

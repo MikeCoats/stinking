@@ -2,23 +2,37 @@
 // SPDX-FileCopyrightText: 2026 Mike Coats <i.am@mikecoats.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { exit } from "node:process";
 import { Command, Option } from "commander";
 import { generateKeypair } from "./key-pair.js";
+import { generateIssuer } from "./issuer.js";
 
 const program = new Command()
   .name("stinking")
   .description("Issuing OpenBadges for fun, and well...")
   .showHelpAfterError();
 
+const domain = new Option(
+  "--domain <host>",
+  "host the site is served from, e.g. badges.example.com",
+).makeOptionMandatory();
+
+const force = new Option("--force", "replace existing");
+
 program
   .command("generate-keypair")
-  .description(
-    "create an Ed25519 key (Data Integrity) as a JWK pair; keeps existing key files unless --force",
-  )
-  .option("--force", "replace existing keys with new ones")
+  .description("create an ed25519 key (data integrity) as a jwk pair")
+  .addOption(force)
   .action(generateKeypair);
+
+program
+  .command("generate-issuer")
+  .description("create a controlled identifier / profile")
+  .addOption(force)
+  .addOption(domain)
+  .action(generateIssuer);
 
 program.parseAsync().catch((err) => {
   console.error(`Error: ${err.message}`);
-  process.exit(1);
+  exit(1);
 });
