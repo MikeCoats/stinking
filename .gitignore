@@ -8,3 +8,4 @@ node_modules/
 private/
 **/issuer.jwk.json
 **/achievements/*.json
+**/credentials/*.json

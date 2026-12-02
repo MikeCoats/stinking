@@ -16,3 +16,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `generate-keypair`     | Creates an Ed25519 key (Data Integrity) as a JWK pair |
 | `generate-issuer`      | Creates a Controlled Identifier / Profile             |
 | `generate-achievement` | Creates an Achievement                                |
+| `generate-credential`  | Creates a VerifiableCredential / OpenBadgeCredential|

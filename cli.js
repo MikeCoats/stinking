@@ -7,6 +7,7 @@ import { Command, Option } from "commander";
 import { generateKeypair } from "./key-pair.js";
 import { generateIssuer } from "./issuer.js";
 import { generateAchievement } from "./achievement.js";
+import { generateCredential } from "./credential.js";
 
 const program = new Command()
   .name("stinking")
@@ -39,6 +40,19 @@ program
   .addOption(force)
   .addOption(domain)
   .action(generateAchievement);
+
+program
+  .command("generate-credential")
+  .description("TODO")
+  .addOption(force)
+  .addOption(domain)
+  .addOption(
+    new Option(
+      "--email <email>",
+      "email address for the credential subject e.g. alice@example.com",
+    ).makeOptionMandatory(),
+  )
+  .action(generateCredential);
 
 program.parseAsync().catch((err) => {
   console.error(`Error: ${err.message}`);
