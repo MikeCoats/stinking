@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { writeFile, access } from "node:fs/promises";
+import { resolve } from "node:path";
 
 /**
  * Check if a file exists.
@@ -27,4 +28,11 @@ const writeJson = async (file, data, opts) => {
   await writeFile(file, JSON.stringify(data, null, 2) + "\n", opts);
 };
 
-export { exists, writeJson };
+/**
+ * Turn a domain into a path.
+ * @param domain
+ * @returns {*}
+ */
+const domainDir = (domain) => resolve(domain);
+
+export { exists, writeJson, domainDir };

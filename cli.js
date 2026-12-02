@@ -6,6 +6,7 @@ import { exit } from "node:process";
 import { Command, Option } from "commander";
 import { generateKeypair } from "./key-pair.js";
 import { generateIssuer } from "./issuer.js";
+import { generateAchievement } from "./achievement.js";
 
 const program = new Command()
   .name("stinking")
@@ -31,6 +32,13 @@ program
   .addOption(force)
   .addOption(domain)
   .action(generateIssuer);
+
+program
+  .command("generate-achievement")
+  .description("TODO")
+  .addOption(force)
+  .addOption(domain)
+  .action(generateAchievement);
 
 program.parseAsync().catch((err) => {
   console.error(`Error: ${err.message}`);
